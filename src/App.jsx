@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import CustomerPortal from './components/CustomerPortal';
 import OwnerPortal from './components/OwnerPortal';
 import { ShoppingBag, ShieldAlert, Award, Star, Compass, Settings, Sparkles } from 'lucide-react';
+import { useFirebase } from './hooks/useFirebase';
 import './App.css';
 
 // Pre-populated catalog items to give the app a beautiful Nike-like loading experience from first boot
@@ -63,43 +64,47 @@ export default function App() {
   const [orders, setOrders] = useState([]);
   const [ownerDetails, setOwnerDetails] = useState(DEFAULT_OWNER_DETAILS);
 
-  // Load persistent data from localStorage
+  // Firebase hybrid sync hook
+  const { syncStatus, syncError, firebaseConfig, activateCloudSync, deactivateCloudSync, syncWrite, syncSubscribe } = useFirebase();
+
+  // Load persistent data — localStorage first, then subscribe to Firestore if live
   useEffect(() => {
     const savedShoes = localStorage.getItem('oresta_shoes');
     const savedOrders = localStorage.getItem('oresta_orders');
     const savedOwnerDetails = localStorage.getItem('oresta_owner_details');
 
-    if (savedShoes) {
-      setShoes(JSON.parse(savedShoes));
-    } else {
-      setShoes(DEFAULT_SHOES);
-      localStorage.setItem('oresta_shoes', JSON.stringify(DEFAULT_SHOES));
-    }
+    setShoes(savedShoes ? JSON.parse(savedShoes) : DEFAULT_SHOES);
+    if (!savedShoes) localStorage.setItem('oresta_shoes', JSON.stringify(DEFAULT_SHOES));
 
-    if (savedOrders) {
-      setOrders(JSON.parse(savedOrders));
-    } else {
-      setOrders([]);
-    }
+    setOrders(savedOrders ? JSON.parse(savedOrders) : []);
 
-    if (savedOwnerDetails) {
-      setOwnerDetails(JSON.parse(savedOwnerDetails));
-    } else {
-      setOwnerDetails(DEFAULT_OWNER_DETAILS);
-      localStorage.setItem('oresta_owner_details', JSON.stringify(DEFAULT_OWNER_DETAILS));
-    }
+    setOwnerDetails(savedOwnerDetails ? JSON.parse(savedOwnerDetails) : DEFAULT_OWNER_DETAILS);
+    if (!savedOwnerDetails) localStorage.setItem('oresta_owner_details', JSON.stringify(DEFAULT_OWNER_DETAILS));
   }, []);
 
-  // Sync state mutations to localstorage
-  const saveShoesToLocalStorage = (updatedShoes) => {
-    setShoes(updatedShoes);
-    localStorage.setItem('oresta_shoes', JSON.stringify(updatedShoes));
-  };
+  // Subscribe to Firestore real-time updates when sync goes live
+  useEffect(() => {
+    if (syncStatus !== 'live') return;
+    let unsubs = [];
+    (async () => {
+      const u1 = await syncSubscribe('shoes', 'catalog', 'oresta_shoes', setShoes);
+      const u2 = await syncSubscribe('orders', 'all', 'oresta_orders', setOrders);
+      const u3 = await syncSubscribe('ownerDetails', 'profile', 'oresta_owner_details', setOwnerDetails);
+      unsubs = [u1, u2, u3];
+    })();
+    return () => unsubs.forEach(u => u && u());
+  }, [syncStatus, syncSubscribe]);
 
-  const saveOrdersToLocalStorage = (updatedOrders) => {
+  // Hybrid save — localStorage + Firestore (if live)
+  const saveShoesToLocalStorage = useCallback((updatedShoes) => {
+    setShoes(updatedShoes);
+    syncWrite('shoes', 'catalog', updatedShoes);
+  }, [syncWrite]);
+
+  const saveOrdersToLocalStorage = useCallback((updatedOrders) => {
     setOrders(updatedOrders);
-    localStorage.setItem('oresta_orders', JSON.stringify(updatedOrders));
-  };
+    syncWrite('orders', 'all', updatedOrders);
+  }, [syncWrite]);
 
   // OWNER PORTAL ACTIONS
   const addShoe = (newShoe) => {
@@ -125,7 +130,7 @@ export default function App() {
 
   const updateOwnerDetails = (newDetails) => {
     setOwnerDetails(newDetails);
-    localStorage.setItem('oresta_owner_details', JSON.stringify(newDetails));
+    syncWrite('ownerDetails', 'profile', newDetails);
   };
 
   // CUSTOMER PORTAL ACTIONS
@@ -280,6 +285,11 @@ export default function App() {
             updateOrderStatus={updateOrderStatus}
             ownerDetails={ownerDetails}
             updateOwnerDetails={updateOwnerDetails}
+            syncStatus={syncStatus}
+            syncError={syncError}
+            firebaseConfig={firebaseConfig}
+            onActivateCloudSync={activateCloudSync}
+            onDeactivateCloudSync={deactivateCloudSync}
           />
         )}
 

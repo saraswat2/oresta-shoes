@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Plus, Trash2, Package, TrendingUp, IndianRupee, ShoppingCart, User, MapPin, CreditCard, Check, Settings, Upload, Eye } from 'lucide-react';
+import { Plus, Trash2, Package, TrendingUp, IndianRupee, ShoppingCart, User, MapPin, CreditCard, Check, Settings, Upload, Eye, Cloud, Wifi } from 'lucide-react';
+import CloudSyncSettings from './CloudSyncSettings';
 
-export default function OwnerPortal({ shoes, addShoe, deleteShoe, orders, updateOrderStatus, ownerDetails, updateOwnerDetails }) {
-  const [activeSubTab, setActiveSubTab] = useState('dashboard'); // 'dashboard', 'add-shoe', 'inventory', 'orders', 'settings'
+export default function OwnerPortal({ shoes, addShoe, deleteShoe, orders, updateOrderStatus, ownerDetails, updateOwnerDetails, syncStatus, syncError, firebaseConfig, onActivateCloudSync, onDeactivateCloudSync }) {
+  const [activeSubTab, setActiveSubTab] = useState('dashboard'); // 'dashboard', 'add-shoe', 'inventory', 'orders', 'settings', 'cloud-sync'
   
   // Add Shoe Form State
   const [shoeName, setShoeName] = useState('');
@@ -191,6 +192,25 @@ export default function OwnerPortal({ shoes, addShoe, deleteShoe, orders, update
           }}
         >
           ⚙️ Shop Credentials
+        </button>
+
+        <button 
+          onClick={() => setActiveSubTab('cloud-sync')}
+          style={{
+            background: activeSubTab === 'cloud-sync' ? 'rgba(0, 200, 150, 0.1)' : 'transparent',
+            color: activeSubTab === 'cloud-sync' ? '#00c896' : 'var(--text-secondary)',
+            border: 'none', textAlign: 'left', padding: '12px 16px', borderRadius: '8px', cursor: 'pointer', fontWeight: 600, transition: 'var(--transition-smooth)',
+            position: 'relative'
+          }}
+        >
+          🌐 Cloud Sync Settings
+          {syncStatus === 'live' && (
+            <span style={{
+              position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)',
+              width: '8px', height: '8px', borderRadius: '50%', background: '#00c896',
+              boxShadow: '0 0 6px #00c896'
+            }} />
+          )}
         </button>
       </div>
 
@@ -732,6 +752,17 @@ export default function OwnerPortal({ shoes, addShoe, deleteShoe, orders, update
 
             </form>
           </div>
+        )}
+
+        {/* CLOUD SYNC SETTINGS */}
+        {activeSubTab === 'cloud-sync' && (
+          <CloudSyncSettings
+            syncStatus={syncStatus}
+            syncError={syncError}
+            firebaseConfig={firebaseConfig}
+            onActivate={onActivateCloudSync}
+            onDeactivate={onDeactivateCloudSync}
+          />
         )}
 
       </div>
