@@ -458,73 +458,112 @@ export default function CustomerPortal({ shoes, cart, addToCart, removeFromCart,
       {selectedProduct && (
         <div style={{
           position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-          background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)', zIndex: 1000,
+          background: 'rgba(0,0,0,0.88)', backdropFilter: 'blur(12px)', zIndex: 2000,
           display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px'
         }} onClick={() => setSelectedProduct(null)}>
-          <div 
-            className="glass-panel animate-slide-up"
-            style={{ width: '100%', maxWidth: '850px', overflow: 'hidden', padding: 0 }}
+          <div
+            className="animate-slide-up"
+            style={{
+              width: '100%', maxWidth: '860px', borderRadius: '20px', overflow: 'hidden',
+              background: 'linear-gradient(145deg, #16161c, #1e1e26)',
+              border: '1px solid rgba(255,255,255,0.1)',
+              boxShadow: '0 30px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,84,0,0.08)',
+              position: 'relative'
+            }}
             onClick={(e) => e.stopPropagation()}
           >
-            <button 
-              onClick={() => setSelectedProduct(null)} 
-              style={{ position: 'absolute', top: '16px', right: '16px', background: 'rgba(0,0,0,0.5)', border: 'none', color: '#fff', padding: '8px', borderRadius: '50%', cursor: 'pointer', zIndex: 10 }}
-            >
-              <X size={20} />
-            </button>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr' }}>
-              {/* Product Image */}
-              <div style={{ background: '#121216', position: 'relative', height: '450px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <img src={selectedProduct.image} alt={selectedProduct.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            {/* TOP BAR with close button — always visible */}
+            <div style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              padding: '14px 20px',
+              background: 'rgba(0,0,0,0.4)',
+              borderBottom: '1px solid rgba(255,255,255,0.06)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span className="badge-tag">{selectedProduct.category}</span>
                 {selectedProduct.discount > 0 && (
-                  <span className="badge-discount" style={{ position: 'absolute', top: '20px', left: '20px', fontSize: '0.85rem', padding: '6px 12px' }}>
-                    {selectedProduct.discount}% SPECIAL DISCOUNT
+                  <span className="badge-discount" style={{ fontSize: '0.75rem', padding: '3px 10px' }}>
+                    -{selectedProduct.discount}% OFF
                   </span>
                 )}
               </div>
+              <button
+                onClick={() => setSelectedProduct(null)}
+                style={{
+                  background: 'rgba(255,255,255,0.08)',
+                  border: '1px solid rgba(255,255,255,0.15)',
+                  color: '#fff', width: '36px', height: '36px',
+                  borderRadius: '50%', cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  transition: 'var(--transition-smooth)', flexShrink: 0
+                }}
+                onMouseOver={e => { e.currentTarget.style.background = 'rgba(255,84,0,0.25)'; e.currentTarget.style.borderColor = 'var(--accent-orange)'; }}
+                onMouseOut={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)'; }}
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
 
-              {/* Product Text details */}
-              <div style={{ padding: '35px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            {/* BODY */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr' }}>
+              {/* Product Image */}
+              <div style={{ background: '#0e0e12', position: 'relative', height: '420px', overflow: 'hidden' }}>
+                <img
+                  src={selectedProduct.image}
+                  alt={selectedProduct.name}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.6s ease' }}
+                  onMouseOver={e => e.currentTarget.style.transform = 'scale(1.05)'}
+                  onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'}
+                />
+                {/* Gradient overlay bottom */}
+                <div style={{
+                  position: 'absolute', bottom: 0, left: 0, right: 0, height: '80px',
+                  background: 'linear-gradient(to top, rgba(14,14,18,0.9), transparent)'
+                }} />
+              </div>
+
+              {/* Product Details */}
+              <div style={{ padding: '30px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <div>
-                  <span className="badge-tag" style={{ marginBottom: '12px', display: 'inline-block' }}>{selectedProduct.category}</span>
-                  <h3 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '8px', color: '#fff' }}>{selectedProduct.name}</h3>
-                  
+                  <h3 style={{ fontSize: '1.7rem', fontWeight: 800, color: '#fff', lineHeight: 1.2, marginBottom: '10px' }}>
+                    {selectedProduct.name}
+                  </h3>
+
                   {/* Stars */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '16px', color: 'var(--accent-gold)' }}>
-                    <Star size={16} fill="var(--accent-gold)" />
-                    <Star size={16} fill="var(--accent-gold)" />
-                    <Star size={16} fill="var(--accent-gold)" />
-                    <Star size={16} fill="var(--accent-gold)" />
-                    <Star size={16} fill="var(--accent-gold)" />
-                    <span style={{ color: 'var(--text-primary)', fontSize: '0.85rem', fontWeight: 600, marginLeft: '6px' }}>5.0</span>
-                    <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>(verified purchase)</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '16px' }}>
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} size={14} fill="var(--accent-gold)" style={{ color: 'var(--accent-gold)' }} />
+                    ))}
+                    <span style={{ color: '#fff', fontSize: '0.82rem', fontWeight: 700, marginLeft: '6px' }}>5.0</span>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>(verified)</span>
                   </div>
 
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: 1.5, marginBottom: '24px' }}>
+                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: '22px' }}>
                     {selectedProduct.description}
                   </p>
 
                   {/* Size Picker */}
-                  <div style={{ marginBottom: '25px' }}>
-                    <label className="form-label" style={{ marginBottom: '10px', display: 'block' }}>Select Size (UK)</label>
-                    <div style={{ display: 'flex', gap: '8px' }}>
+                  <div style={{ marginBottom: '22px' }}>
+                    <label style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '10px' }}>
+                      Select Size (UK)
+                    </label>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                       {selectedProduct.sizes.map(sz => (
                         <button
                           key={sz}
                           onClick={() => setSelectedSize(Number(sz))}
                           style={{
-                            width: '45px',
-                            height: '45px',
-                            borderRadius: '8px',
-                            background: selectedSize === Number(sz) ? 'var(--accent-orange)' : 'rgba(255,255,255,0.05)',
+                            width: '44px', height: '44px', borderRadius: '10px',
+                            background: selectedSize === Number(sz)
+                              ? 'linear-gradient(135deg, var(--accent-orange), #ff1a00)'
+                              : 'rgba(255,255,255,0.04)',
                             color: '#fff',
-                            border: '1px solid',
-                            borderColor: selectedSize === Number(sz) ? 'var(--accent-orange)' : 'var(--border-light)',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            transition: 'var(--transition-smooth)',
-                            transform: selectedSize === Number(sz) ? 'scale(1.05)' : 'none'
+                            border: `1px solid ${selectedSize === Number(sz) ? 'var(--accent-orange)' : 'rgba(255,255,255,0.1)'}`,
+                            fontWeight: 700, fontSize: '0.9rem',
+                            cursor: 'pointer', transition: 'var(--transition-smooth)',
+                            boxShadow: selectedSize === Number(sz) ? '0 4px 14px rgba(255,84,0,0.35)' : 'none',
+                            transform: selectedSize === Number(sz) ? 'translateY(-2px)' : 'none'
                           }}
                         >
                           {sz}
@@ -534,29 +573,34 @@ export default function CustomerPortal({ shoes, cart, addToCart, removeFromCart,
                   </div>
                 </div>
 
+                {/* Price + CTA */}
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '20px' }}>
-                    <span style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--accent-orange)' }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '18px' }}>
+                    <span style={{ fontSize: '2.2rem', fontWeight: 900, color: 'var(--accent-orange)', letterSpacing: '-1px' }}>
                       ₹{Math.round(selectedProduct.price * (1 - selectedProduct.discount / 100)).toLocaleString()}
                     </span>
                     {selectedProduct.discount > 0 && (
-                      <span style={{ fontSize: '1.1rem', textDecoration: 'line-through', color: 'var(--text-muted)' }}>
+                      <span style={{ fontSize: '1rem', textDecoration: 'line-through', color: 'var(--text-muted)' }}>
                         ₹{selectedProduct.price.toLocaleString()}
                       </span>
                     )}
                   </div>
 
-                  <button 
-                    className="btn-primary" 
-                    style={{ width: '100%', justifyContent: 'center' }}
+                  <button
+                    className="btn-primary"
+                    style={{ width: '100%', justifyContent: 'center', padding: '14px', fontSize: '1rem', borderRadius: '12px' }}
                     onClick={() => {
                       addToCart(selectedProduct, selectedSize);
                       setSelectedProduct(null);
                       setIsCartOpen(true);
                     }}
                   >
-                    Add to Cart Bag <ShoppingBag size={18} />
+                    <ShoppingBag size={18} /> Add to Cart Bag
                   </button>
+
+                  <p style={{ textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '10px' }}>
+                    Free delivery · Easy returns · Secure checkout
+                  </p>
                 </div>
               </div>
             </div>
